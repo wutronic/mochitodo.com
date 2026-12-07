@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Your Mochi link · Mochi</title><meta name="description" content="Confirm your email for Mochi."><meta name="robots" content="noindex"><link rel="canonical" href="https://mochitodo.com/auth/confirm/"><meta property="og:title" content="Your Mochi link"><meta property="og:description" content="Confirm your email for Mochi."><meta property="og:type" content="website"><meta property="og:image" content="https://mochitodo.com/images/icon.jpg"><meta name="theme-color" content="#fff6e0"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/_astro/Base.BgJPq5nL.css"><style>.page[data-astro-cid-ocadtvml]{text-align:center;width:100%;max-width:440px;padding:max(36px, env(safe-area-inset-top)) 20px max(36px, env(safe-area-inset-bottom));margin:0 auto}.icon[data-astro-cid-ocadtvml]{width:96px;height:96px;box-shadow:0 6px 0 var(--cream-deep), 0 18px 30px #45262f24;border-radius:22px;margin:0 auto;transform:rotate(-4deg)}h1[data-astro-cid-ocadtvml]{margin:var(--s5) 0 var(--s2);font-size:clamp(30px,8vw,38px)}.lead[data-astro-cid-ocadtvml]{margin:0 auto var(--s5);max-width:30ch;color:var(--ink-soft);font-size:18px;line-height:1.45}.note[data-astro-cid-ocadtvml]{font:700 14.5px/1.35 var(--ui);color:var(--ink-soft);min-height:22px;margin:16px 2px 0}
+</style></head><body><main><div class="page" data-astro-cid-ocadtvml><img class="icon" src="/images/icon.jpg" alt="Mochi app icon" width="96" height="96" data-astro-cid-ocadtvml><section id="phone" hidden data-astro-cid-ocadtvml><h1 id="phone-title" data-astro-cid-ocadtvml>Opening Mochi…</h1><p class="lead" id="phone-lead" data-astro-cid-ocadtvml>If Mochi didn't open, tap the button.</p><a class="btn block" id="open" href="#" data-astro-cid-ocadtvml>OPEN MOCHI</a><p class="note" data-astro-cid-ocadtvml>Don't have Mochi on this phone? Open this email on the iPhone you signed up on.</p></section><section id="computer" hidden data-astro-cid-ocadtvml><h1 id="computer-title" data-astro-cid-ocadtvml>Confirm your email</h1><p class="lead" id="computer-lead" data-astro-cid-ocadtvml>Tap the button and your email is confirmed. Then sign in on your iPhone.</p><button class="btn block" id="confirm" type="button" data-astro-cid-ocadtvml>CONFIRM MY EMAIL</button><p class="note" id="note" role="status" aria-live="polite" data-astro-cid-ocadtvml></p></section><section id="done" hidden data-astro-cid-ocadtvml><h1 data-astro-cid-ocadtvml>You're all set!</h1><p class="lead" id="done-lead" data-astro-cid-ocadtvml>Your email is confirmed. Open Mochi on your iPhone and sign in with your email and password.</p></section><section id="phone-only" hidden data-astro-cid-ocadtvml><h1 data-astro-cid-ocadtvml>Open this on your iPhone</h1><p class="lead" data-astro-cid-ocadtvml>This link works in the Mochi app. Open this email on the iPhone where you use Mochi and tap the button there.</p></section><section id="broken" hidden data-astro-cid-ocadtvml><h1 id="broken-title" data-astro-cid-ocadtvml>This link doesn't work</h1><p class="lead" id="broken-lead" data-astro-cid-ocadtvml>It's missing a piece. Open Mochi and ask for a new email.</p></section><noscript><p class="lead" data-astro-cid-ocadtvml>Open this email on your iPhone and tap the button there.</p></noscript></div></main></body></html><script>(function(){const scheme = "heartpals";
+const appName = "Mochi";
+const authUrl = "https://eepvspirsftjqhtxdshv.supabase.co/auth/v1";
+const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlcHZzcGlyc2Z0anFodHhkc2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyODk0MjEsImV4cCI6MjA3Njg2NTQyMX0.faByN-7ci8jE4SS8pdH6U33PWA-5YpI_0z8S0LDpKUA";
+
+(function () {
+  var params = new URLSearchParams(location.search);
+  var hash = (params.get("token_hash") || "").trim();
+  var type = (params.get("type") || "").trim();
+  var types = ["signup", "magiclink", "recovery", "email_change", "invite", "email"];
+  function show(id) {
+    ["phone", "computer", "done", "phone-only", "broken"].forEach(function (s) {
+      document.getElementById(s).hidden = s !== id;
+    });
+  }
+  if (!/^[A-Za-z0-9_-]{8,200}$/.test(hash) || types.indexOf(type) < 0) { show("broken"); return; }
+
+  var isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (isApple) {
+    var appLink = scheme + "://auth/callback?token_hash=" + encodeURIComponent(hash) + "&type=" + encodeURIComponent(type);
+    document.getElementById("open").href = appLink;
+    var titles = { recovery: "Choose a new password", magiclink: "Sign in to " + appName,
+                   email_change: "Confirm your new email" };
+    if (titles[type]) document.getElementById("phone-title").textContent = titles[type];
+    show("phone");
+    // Try once by itself; Safari may ask "Open in Mochi?" first.
+    setTimeout(function () { location.href = appLink; }, 300);
+    return;
+  }
+
+  // A computer (or Android). Confirming works here; signing in or resetting only works in the app.
+  if (type !== "signup" && type !== "email_change" && type !== "email") { show("phone-only"); return; }
+  if (type === "email_change") {
+    document.getElementById("computer-title").textContent = "Confirm your new email";
+    document.getElementById("computer-lead").textContent = "Tap the button to confirm the change.";
+  }
+  show("computer");
+
+  var button = document.getElementById("confirm");
+  var note = document.getElementById("note");
+  button.addEventListener("click", function () {
+    button.disabled = true;
+    note.textContent = "Confirming…";
+    fetch(authUrl + "/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": anonKey },
+      body: JSON.stringify({ type: type, token_hash: hash })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; });
+    }).then(function (r) {
+      if (r.ok) {
+        if (type === "email_change") {
+          document.getElementById("done-lead").textContent =
+            "Confirmed. If " + appName + " sent a second email to your other address, confirm that one too.";
+        }
+        // Nothing is kept: the sign-in this call returns is dropped, and the token is used up.
+        history.replaceState(null, "", location.pathname);
+        show("done");
+        return;
+      }
+      var code = (r.body && (r.body.error_code || r.body.code)) || "";
+      if (code === "otp_expired" || /expired|invalid/i.test(r.body && (r.body.msg || r.body.message || ""))) {
+        document.getElementById("broken-title").textContent = "This link has expired";
+        document.getElementById("broken-lead").textContent =
+          "Links work once and only for a while. If you already confirmed, just sign in on your iPhone. If not, open " +
+          appName + " and sign up again to get a new email.";
+        show("broken");
+        return;
+      }
+      button.disabled = false;
+      note.textContent = "That didn't work. Try again in a moment.";
+    }, function () {
+      button.disabled = false;
+      note.textContent = "No connection. Check your internet and try again.";
+    });
+  });
+})();
+})();</script>

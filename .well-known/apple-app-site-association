@@ -2,10 +2,26 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["GDDTCQUHWC.ritual.HeartPals"],
+        "appIDs": [
+          "GDDTCQUHWC.ritual.HeartPals"
+        ],
         "components": [
-          { "/": "/join/*", "comment": "Friend invite links open the app when it is installed" },
-          { "/": "/join", "comment": "Same, without the trailing slash" }
+          {
+            "/": "/join/*",
+            "comment": "Friend invite links open the app when it is installed"
+          },
+          {
+            "/": "/join",
+            "comment": "Same, without the trailing slash"
+          },
+          {
+            "/": "/auth/confirm/*",
+            "comment": "Account email links (confirm sign-up, sign in, reset password) open the app when it is installed"
+          },
+          {
+            "/": "/auth/confirm",
+            "comment": "Same, without the trailing slash"
+          }
         ]
       }
     ]
