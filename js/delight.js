@@ -1,9 +1,5 @@
-/* Small moving details on the home page: depth as you scroll, things that rise into place, a
-   little burst when a box is ticked, cards that lean toward the pointer.
-
-   None of it carries meaning: with this file missing, or with "reduce motion" on, the page reads
-   exactly the same and nothing is hidden. Everything is transform and opacity only, driven by one
-   scroll handler, so it stays smooth on a phone. */
+/* The felt scenery and small interactions share one scroll frame. The page defaults
+   to complete, still illustrations when motion is reduced or this file is missing. */
 (function () {
   var root = document.documentElement;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -19,7 +15,7 @@
     all(sel).forEach(function (el) {
       el.classList.add("plx");
       if (tilt) el.style.setProperty("--tilt", tilt + "deg");
-      layers.push({ el: el, depth: depth, y: 0, top: 0, h: 0 });
+      layers.push({ el: el, detail: el.querySelector(".maple, .boxes"), depth: depth, y: 0, top: 0, h: 0 });
     });
   }
   layer(".shots figure:nth-child(1)", 26, -1.4);
@@ -28,12 +24,57 @@
   layer(".pair-pal:first-child", 16, 0);
   layer(".pair-pal:last-child", -10, 0);
 
-  var floorArt = document.querySelector(".floor-art");
+  var floorArt = document.querySelector(".floor-art"), floorTop, floorBottom;
   var vh = window.innerHeight;
+  var scenes = all(".landscape").map(function (art) { return { art: art, task: art.parentNode }; });
+  var route = document.getElementById("flight-route"), distance = route && route.getTotalLength();
+  var ink = document.querySelector("#flight-ink use"), letter = document.querySelector(".flight .letter");
+  if (ink && distance) ink.style.strokeDasharray = distance;
+  function ease(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+  // The plane and the growing dashed line share the same curve, including the heart loop.
+  function fly(progress) {
+    var at = distance * progress, point = route.getPointAtLength(at);
+    var a = route.getPointAtLength(at - 8), b = route.getPointAtLength(at + 8);
+    var angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    ink.style.strokeDashoffset = distance - at;
+    letter.setAttribute("transform", "translate(" + point.x + " " + point.y + ") rotate(" + (angle + 30) + ")");
+  }
+  function scenery(scene, sy) {
+    var y = scene.top - sy, pass = ease((vh - y) / (vh + scene.height));
+    if (pass === scene.pass) return;
+    scene.pass = pass;
+    if (scene.task.id === "partner") {
+      var flight = ease((vh * .94 - y) / (vh * .78));
+      if (distance && ink && letter && flight !== scene.flight) fly(flight);
+      scene.flight = flight;
+      return;
+    }
+    scene.art.style.setProperty("--pass", pass.toFixed(3));
+    if (scene.task.id === "meet") {
+      var open = ease((vh * .91 - y) / (vh * .6));
+      scene.task.style.setProperty("--open", open.toFixed(3));
+      scene.task.style.setProperty("--spread", (1 + scene.growth * open).toFixed(3));
+    } else if (scene.task.id === "worlds" || scene.task.id === "get") {
+      var duration = scene.task.id === "worlds" ? .85 : .33;
+      scene.task.style.setProperty("--arrival", ease((vh - y) / (vh * duration)).toFixed(3));
+    }
+  }
 
   function measure() {
     vh = window.innerHeight;
     var sy = window.pageYOffset;
+    if (floorArt) {
+      var floor = floorArt.getBoundingClientRect();
+      floorTop = floor.top + sy; floorBottom = floor.bottom + sy;
+    }
+    scenes.forEach(function (scene) {
+      var r = scene.task.getBoundingClientRect();
+      scene.top = r.top + sy; scene.height = r.height; scene.pass = null;
+      if (scene.task.id === "meet") scene.growth = scene.art.offsetWidth / scene.task.closest(".sheet").offsetWidth - 1;
+    });
     layers.forEach(function (it) {
       var r = it.el.getBoundingClientRect();
       it.top = r.top + sy - it.y; it.h = r.height;
@@ -42,18 +83,19 @@
   function update() {
     waiting = false;
     var sy = window.pageYOffset;
+    scenes.forEach(function (scene) { scenery(scene, sy); });
     layers.forEach(function (it) {
       var p = (it.top + it.h / 2 - sy - vh / 2) / vh;          // -0.5 at the top edge, 0.5 at the bottom
       if (p < -1.1 || p > 1.1) return;
       it.y = -p * it.depth * 2;
       it.el.style.setProperty("--py", it.y.toFixed(1) + "px");
       it.el.style.setProperty("--p", p.toFixed(3));
+      if (it.detail) it.detail.style.setProperty("--land", ease((.53 - p) / .55).toFixed(3));
     });
-    if (floorArt) {
-      var r = floorArt.getBoundingClientRect();
+    if (floorArt && floorTop < vh + sy && floorBottom > sy) {
       // The picture only ever slides DOWN behind the footer's hill, never up: sliding up would
       // lift its bottom edge into view and leave a hard line above the hill.
-      if (r.top < vh && r.bottom > 0) floorArt.style.backgroundPositionY = "calc(100% + " + Math.min(Math.max((vh - r.top) * 0.08, 0), 60).toFixed(1) + "px)";
+      floorArt.style.backgroundPositionY = "calc(100% + " + Math.min((vh + sy - floorTop) * 0.08, 60).toFixed(1) + "px)";
     }
   }
   var waiting = false;

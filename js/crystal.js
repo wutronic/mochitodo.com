@@ -220,10 +220,11 @@
   });
   // Where things are, read straight from the page on every scroll (once a frame): a fast fling can
   // jump right past an element, which an IntersectionObserver would never report.
-  var headerH = (document.querySelector(".site-header") || {}).offsetHeight || 64, placing = false;
+  var headerH, placing = false;
   function gone(el) { var r = el.getBoundingClientRect(); return r.height > 0 && r.bottom <= headerH + 1; }
   function measure() {
     placing = false;
+    headerH = siteHeader ? siteHeader.offsetHeight : 64;
     presentPassed = gone(present);                        // the stage's present has slid up under the header
     stagePassed = gone(stage);                            // so has the whole stage (crystal never opened)
     if (slot) {                                           // its place in "Get Mochi" is well on screen
