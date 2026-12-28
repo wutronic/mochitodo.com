@@ -27,13 +27,9 @@
   layer(".drop", 18, 0);
   layer(".pair-pal:first-child", 16, 0);
   layer(".pair-pal:last-child", -10, 0);
-  // (The pal's stage stays put: its head lines up with the "Meet your pal" title.)
 
-  // Things pinned to the top of the page move with how far you have scrolled, not where they are.
-  var sky = all(".sky i").map(function (el) { return { el: el, depth: parseFloat(el.getAttribute("data-depth")) || 0.2 }; });
-  var farHill = document.querySelector(".floor > .hill svg:first-child");
   var floorArt = document.querySelector(".floor-art");
-  var vh = window.innerHeight, px = 0, py = 0;
+  var vh = window.innerHeight;
 
   function measure() {
     vh = window.innerHeight;
@@ -53,13 +49,6 @@
       it.el.style.setProperty("--py", it.y.toFixed(1) + "px");
       it.el.style.setProperty("--p", p.toFixed(3));
     });
-    if (sy < vh * 1.4) {
-      sky.forEach(function (s) {
-        s.el.style.setProperty("--py", (-sy * s.depth + py * s.depth * 40).toFixed(1) + "px");
-        s.el.style.setProperty("--px", (px * s.depth * 60).toFixed(1) + "px");
-      });
-      if (farHill) farHill.style.transform = "translate3d(" + (-sy * 0.03).toFixed(1) + "px," + Math.min(sy * 0.05, 22).toFixed(1) + "px,0)";
-    }
     if (floorArt) {
       var r = floorArt.getBoundingClientRect();
       // The picture only ever slides DOWN behind the footer's hill, never up: sliding up would
@@ -73,12 +62,6 @@
   window.addEventListener("resize", function () { measure(); ask(); });
   window.addEventListener("load", function () { measure(); ask(); });
   if ("ResizeObserver" in window) new ResizeObserver(function () { measure(); ask(); }).observe(document.body);
-  if (finePointer) {
-    window.addEventListener("pointermove", function (e) {
-      px = e.clientX / window.innerWidth - 0.5; py = e.clientY / window.innerHeight - 0.5;
-      ask();
-    }, { passive: true });
-  }
   measure(); update();
 
   // ---------------------------------------------------------------- 2. rise into place
